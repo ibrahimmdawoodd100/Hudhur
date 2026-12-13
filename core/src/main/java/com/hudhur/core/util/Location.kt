@@ -37,3 +37,20 @@ object LocationHelper {
         return Fix(loc.latitude, loc.longitude, loc.accuracy.toDouble(), mock)
     }
 }
+
+object Places {
+    /** Short place name for coordinates (the old nominatim reverse lookup), or "lat, lng". */
+    @Suppress("DEPRECATION")
+    suspend fun name(context: Context, lat: Double, lng: Double): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching {
+            val g = android.location.Geocoder(context, java.util.Locale("ar"))
+            val a = g.getFromLocation(lat, lng, 1)?.firstOrNull()
+            listOfNotNull(a?.thoroughfare ?: a?.featureName, a?.subLocality, a?.locality).distinct().take(3).joinToString("، ").ifBlank { null }
+        }.getOrNull() ?: "%.4f, %.4f".format(lat, lng)
+    }
+
+    @Suppress("DEPRECATION")
+    suspend fun search(context: Context, q: String): Pair<Double, Double>? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching { android.location.Geocoder(context).getFromLocationName(q, 1)?.firstOrNull()?.let { it.latitude to it.longitude } }.getOrNull()
+    }
+}

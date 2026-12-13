@@ -24,6 +24,7 @@ android {
         buildConfigField("String", "FB_API_KEY", "\"${fb("apiKey", "FIREBASE_API_KEY")}\"")
         buildConfigField("String", "FB_APP_ID", "\"${fb("appId", "FIREBASE_APP_ID")}\"")
         buildConfigField("String", "FB_PROJECT_ID", "\"${fb("projectId", "FIREBASE_PROJECT_ID")}\"")
+        buildConfigField("String", "FB_DB_URL", "\"${fb("databaseURL", "FIREBASE_DATABASE_URL")}\"")
     }
     buildFeatures {
         compose = true
@@ -50,7 +51,9 @@ dependencies {
     api(libs.compose.icons)
     api(platform(libs.firebase.bom))
     api(libs.firebase.auth)
-    api(libs.firebase.firestore)
+    api(libs.firebase.database)
+    api(libs.work.runtime)
+    api(libs.documentfile)
     api(libs.play.location)
     api(libs.coroutines.play)
 }

@@ -1,9 +1,9 @@
 {
-  "name": "hudhur-rules-tests",
+  "name": "basma-rules-tests",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project hudhur-test \"node rules.test.mjs\""
+    "test": "firebase emulators:exec --only database --project basma-test \"node rules.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.0",
