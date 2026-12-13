@@ -57,11 +57,14 @@ data class FbConfig(
 }
 
 fun JSONObject.toMap(): Map<String, Any?> = keys().asSequence().associateWith { k ->
-    when (val v = get(k)) {
-        is JSONObject -> v.toMap()
-        org.json.JSONObject.NULL -> null
-        else -> v
-    }
+    jsonValue(get(k))
+}
+
+private fun jsonValue(v: Any?): Any? = when (v) {
+    is JSONObject -> v.toMap()
+    is org.json.JSONArray -> (0 until v.length()).map { jsonValue(v.get(it)) }
+    org.json.JSONObject.NULL -> null
+    else -> v
 }
 
 /** Builds and caches FirebaseApp instances for the directory and for each company project. */

@@ -32,6 +32,7 @@ firebase-auth = { module = "com.google.firebase:firebase-auth" }
 firebase-database = { module = "com.google.firebase:firebase-database" }
 work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 documentfile = { module = "androidx.documentfile:documentfile", version = "1.0.1" }
+fragment = { module = "androidx.fragment:fragment-ktx", version = "1.8.5" }
 play-location = { module = "com.google.android.gms:play-services-location", version.ref = "playLocation" }
 coroutines-play = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
 

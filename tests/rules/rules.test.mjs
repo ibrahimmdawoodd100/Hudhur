@@ -174,6 +174,34 @@ await seed({ nameAr: 'شركة', status: 'active', expiresAt: Date.now() - 1000 
 await t('expired: manager locked out', () => assertFails(db('mgr').ref(C + '/settings').get()));
 await t('expired: employee locked out', () => assertFails(db('u1').ref(C + '/settings').get()));
 
+
+console.log('Seller app flows');
+await seed();
+await t('seller seeds a new company in one update after claiming it', async () => {
+  const d = db('seller');
+  await assertSucceeds(d.ref('companies/c7/members/seller').set({ role: 'seller' }));
+  await assertSucceeds(d.ref('companies/c7').update({
+    info: { nameAr: 'جديدة', status: 'active', expiresAt: far },
+    settings: { checkIn: { from: '08:00', to: '09:00' } },
+    vault: { adminPin: '1234', backupKey: 'k7' },
+    'warehouses/w1': { name: 'الفرع الرئيسي', pin: '1234', active: true },
+    'members/m7': { role: 'manager' },
+  }));
+});
+await t('owner switches off an old manager login in the directory', async () => {
+  await env.withSecurityRulesDisabled((ctx) => ctx.database().ref('directory/managers/old').set({ companyId: 'c1', active: true }));
+  await assertSucceeds(db('seller').ref('directory/managers/old/active').set(false));
+  await assertFails(db('mgr').ref('directory/managers/old/active').set(true));
+});
+await t('seller restores company data from a backup', () =>
+  assertSucceeds(db('seller').ref(C + '/records').set({ r9: { empId: 'e2', type: 'in' } })));
+await t('manager cannot remove the seller from the company', () =>
+  assertFails(db('mgr').ref(C + '/members/seller').remove()));
+await t('manager cannot overwrite the backup key', () =>
+  assertFails(db('mgr').ref(C + '/vault/backupKey').set('evil')));
+await t('employee cannot read the vault', () => assertFails(db('u2').ref(C + '/vault').get()));
+await t('seller deletes a company', () => assertSucceeds(db('seller').ref(C).remove()));
+
 await env.cleanup();
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

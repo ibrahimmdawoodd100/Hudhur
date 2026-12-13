@@ -54,6 +54,7 @@ dependencies {
     api(libs.firebase.database)
     api(libs.work.runtime)
     api(libs.documentfile)
+    api(libs.fragment)
     api(libs.play.location)
     api(libs.coroutines.play)
 }

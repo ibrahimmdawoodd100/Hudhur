@@ -12,3 +12,4 @@ node_modules/
 firebase.properties
 firebase-debug.log
 firestore-debug.log
+tests/rules/*.log
