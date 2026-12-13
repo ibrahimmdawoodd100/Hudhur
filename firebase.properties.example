@@ -1,0 +1,5 @@
+# انسخ هذا الملف باسم firebase.properties وضع قيم مشروع Firebase الجديد (Web app config)
+# Copy to firebase.properties and fill with your NEW Firebase project's Web app config.
+apiKey=
+appId=
+projectId=

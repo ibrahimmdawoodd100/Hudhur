@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حضور — نظام الحضور والانصراف</title>
+<meta name="description" content="حضور: نظام حضور وانصراف ذكي بالبصمة والموقع الجغرافي، مجاني بالكامل.">
+<style>
+  :root { --bg:#0b1020; --card:#151b2e; --line:#2b3557; --text:#e7eaf3; --muted:#9aa3bf; --em:#10b981; --in:#6366f1; --am:#f59e0b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+  .wrap { max-width:980px; margin:0 auto; padding:48px 20px; }
+  .logo { width:84px; height:84px; border-radius:26px; display:grid; place-items:center; font-size:46px; font-weight:900; color:#fff;
+          background:linear-gradient(135deg,var(--em),#047857); margin:0 auto 18px; }
+  h1 { text-align:center; font-size:40px; font-weight:900; }
+  .lead { text-align:center; color:var(--muted); font-size:18px; margin:8px auto 36px; max-width:640px; }
+  .apps { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .app { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px; }
+  .app h2 { font-size:20px; margin-bottom:6px; }
+  .app p { color:var(--muted); font-size:15px; min-height:72px; }
+  .btn { display:block; text-align:center; margin-top:14px; padding:12px; border-radius:12px; color:#fff; text-decoration:none; font-weight:700; }
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:40px; }
+  .f { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .f b { display:block; margin-bottom:4px; }
+  .f span { color:var(--muted); font-size:14px; }
+  h3 { margin-top:44px; margin-bottom:12px; font-size:22px; }
+  footer { text-align:center; color:var(--muted); margin-top:48px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">ح</div>
+  <h1>حضور</h1>
+  <p class="lead">نظام حضور وانصراف ذكي للشركات: بصمة الجوال + نطاق جغرافي + توقيت الخادم، مع لوحة تحكم للمدير ومنصة لإدارة الاشتراكات — بتكلفة تشغيل صفرية.</p>
+
+  <div class="apps">
+    <div class="app">
+      <h2>📱 تطبيق الموظف</h2>
+      <p>تسجيل الحضور والانصراف بالبصمة داخل نطاق الفرع، سجل الشهر، الطلبات والإجازات، والإعلانات.</p>
+      <a class="btn" style="background:var(--em)" href="https://github.com/ibrahimmdawoodd100/Hudhur/releases/latest/download/hudhur-employee.apk">تحميل APK</a>
+    </div>
+    <div class="app">
+      <h2>🧭 تطبيق المدير</h2>
+      <p>لوحة مباشرة لحضور اليوم، إدارة الموظفين والفروع والدوام، اعتماد الطلبات، وتقارير رواتب قابلة للتصدير إلى Excel.</p>
+      <a class="btn" style="background:var(--in)" href="https://github.com/ibrahimmdawoodd100/Hudhur/releases/latest/download/hudhur-manager.apk">تحميل APK</a>
+    </div>
+    <div class="app">
+      <h2>🏢 تطبيق المنصة</h2>
+      <p>لمالك النظام: إنشاء الشركات العميلة، الباقات والتجديد والإيقاف، وسجل الإيرادات.</p>
+      <a class="btn" style="background:var(--am)" href="https://github.com/ibrahimmdawoodd100/Hudhur/releases/latest/download/hudhur-platform.apk">تحميل APK</a>
+    </div>
+  </div>
+
+  <h3>لماذا حضور؟</h3>
+  <div class="features">
+    <div class="f"><b>🔒 حماية على الخادم</b><span>كل القواعد تُفرض في خوادم Google: لا يمكن تزوير الوقت أو الموقع أو التسجيل عن زميل حتى بتطبيق معدّل.</span></div>
+    <div class="f"><b>📍 نطاق جغرافي</b><span>لكل فرع نطاق بالأمتار، مع كشف تطبيقات الموقع الوهمي.</span></div>
+    <div class="f"><b>🫆 بصمة + ربط الجهاز</b><span>بصمة الجوال عند كل تسجيل، والحساب مربوط بجهاز واحد لا يغيّره إلا المدير.</span></div>
+    <div class="f"><b>⏱ توقيت الخادم</b><span>وقت التسجيل يأتي من الخادم وليس من الجوال، وتسجيل واحد فقط لكل يوم.</span></div>
+    <div class="f"><b>📊 تقارير ورواتب</b><span>تأخير، خروج مبكر، غياب، ساعات عمل، وخصم تقديري — تصدير Excel بضغطة.</span></div>
+    <div class="f"><b>💸 مجاني</b><span>يعمل على خطة Firebase المجانية (Spark) واستضافة GitHub المجانية.</span></div>
+    <div class="f"><b>🌍 عربي وإنجليزي</b><span>يتبع لغة الجوال تلقائيًا، مع دعم كامل للاتجاه من اليمين لليسار.</span></div>
+    <div class="f"><b>🏢 متعدد الشركات</b><span>منصة SaaS: شركات مستقلة تمامًا، باقات، حدود موظفين، واشتراكات.</span></div>
+  </div>
+
+  <footer>Hudhur • حضور</footer>
+</div>
+</body>
+</html>

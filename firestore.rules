@@ -1,0 +1,210 @@
+rules_version = '2';
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Hudhur — Firestore security rules
+//  The apps are only a UI: EVERY guarantee below is enforced here, on Google's
+//  servers, so a modified/decompiled app cannot fake attendance or read other
+//  companies' data. Runs entirely on the free Spark plan (no Cloud Functions).
+// ═══════════════════════════════════════════════════════════════════════════
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───────── helpers ─────────
+    function signedIn() { return request.auth != null; }
+    function userDoc(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function companyRef(cid) { return /databases/$(database)/documents/companies/$(cid); }
+
+    function isPlatform() {
+      return signedIn() && exists(/databases/$(database)/documents/platformAdmins/$(request.auth.uid));
+    }
+    function me() { return get(userDoc(request.auth.uid)).data; }
+    function hasProfile() { return signedIn() && exists(userDoc(request.auth.uid)); }
+    function memberOf(cid) { return hasProfile() && me().companyId == cid && me().active == true; }
+    function managerOf(cid) { return memberOf(cid) && me().role == 'manager'; }
+    function company(cid) { return get(companyRef(cid)).data; }
+    function companyActive(cid) {
+      let c = company(cid);
+      return c.status == 'active' && c.expiresAt > request.time;
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function str(v, max) { return v is string && v.size() <= max; }
+
+    // ───────── platform owner (vendor) ─────────
+    // Platform admins are added by hand in the Firebase console (see docs/SETUP_AR.md).
+    match /platformAdmins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /payments/{id} {
+      allow read, write: if isPlatform();
+    }
+
+    // ───────── companies ─────────
+    match /companies/{cid} {
+      allow get: if memberOf(cid) || isPlatform();
+      allow list, create, delete: if isPlatform();
+
+      allow update: if isPlatform() || (managerOf(cid) && (
+          // profile fields only — never status / plan / expiry / limits
+          (changed().hasOnly(['name', 'contactPhone', 'tzOffsetMin'])
+             && str(request.resource.data.name, 120)
+             && request.resource.data.tzOffsetMin is int
+             && request.resource.data.tzOffsetMin >= -720 && request.resource.data.tzOffsetMin <= 840)
+          // seat counter +1, only together with creating that exact employee
+          || (changed().hasOnly(['employeeCount', 'lastAdded'])
+             && request.resource.data.employeeCount == resource.data.employeeCount + 1
+             && request.resource.data.employeeCount <= resource.data.maxEmployees
+             && !exists(userDoc(request.resource.data.lastAdded))
+             && existsAfter(userDoc(request.resource.data.lastAdded))
+             && getAfter(userDoc(request.resource.data.lastAdded)).data.companyId == cid)
+          // seat counter -1, only together with deleting that exact employee
+          || (changed().hasOnly(['employeeCount', 'lastRemoved'])
+             && request.resource.data.employeeCount == resource.data.employeeCount - 1
+             && exists(userDoc(request.resource.data.lastRemoved))
+             && get(userDoc(request.resource.data.lastRemoved)).data.companyId == cid
+             && !existsAfter(userDoc(request.resource.data.lastRemoved)))
+        ));
+
+      // ───────── branches + geofence ─────────
+      match /branches/{bid} {
+        allow read: if memberOf(cid) || isPlatform();
+        allow delete: if managerOf(cid) || isPlatform();
+        allow create, update: if ((managerOf(cid) && companyActive(cid)) || isPlatform())
+          && str(request.resource.data.name, 120)
+          && request.resource.data.lat is number && request.resource.data.lng is number
+          && request.resource.data.cosLat is number
+          && request.resource.data.cosLat >= 0 && request.resource.data.cosLat <= 1
+          && request.resource.data.radiusM is number
+          && request.resource.data.radiusM >= 20 && request.resource.data.radiusM <= 5000;
+      }
+
+      // ───────── attendance (the core guarantee) ─────────
+      match /attendance/{id} {
+        allow read: if isPlatform() || managerOf(cid)
+          || (memberOf(cid) && resource.data.uid == request.auth.uid);
+
+        allow create: if employeePunch(cid, id) || managerPunch(cid, id);
+        allow update: if false;                       // punches are immutable
+        allow delete: if managerOf(cid) || isPlatform();
+      }
+
+      // ───────── leave / permission / excuse / device-change requests ─────────
+      match /requests/{rid} {
+        allow read: if isPlatform() || managerOf(cid)
+          || (memberOf(cid) && resource.data.uid == request.auth.uid);
+
+        allow create: if memberOf(cid) && companyActive(cid)
+          && request.resource.data.keys().hasOnly(
+               ['uid', 'name', 'type', 'fromYmd', 'toYmd', 'reason', 'status', 'managerNote', 'createdAt', 'decidedAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.managerNote == ''
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.decidedAt == null
+          && request.resource.data.type in ['leave', 'permission', 'excuse', 'device_change']
+          && request.resource.data.fromYmd is int && request.resource.data.toYmd is int
+          && request.resource.data.toYmd >= request.resource.data.fromYmd
+          && str(request.resource.data.reason, 1000);
+
+        allow update: if managerOf(cid)
+          && changed().hasOnly(['status', 'managerNote', 'decidedAt'])
+          && request.resource.data.status in ['approved', 'rejected']
+          && request.resource.data.decidedAt == request.time
+          && str(request.resource.data.managerNote, 500);
+
+        allow delete: if managerOf(cid) || isPlatform()
+          || (memberOf(cid) && resource.data.uid == request.auth.uid && resource.data.status == 'pending');
+      }
+
+      // ───────── announcements ─────────
+      match /announcements/{aid} {
+        allow read: if memberOf(cid) || isPlatform();
+        allow create: if managerOf(cid) && companyActive(cid)
+          && str(request.resource.data.title, 200) && str(request.resource.data.body, 4000)
+          && request.resource.data.createdAt == request.time;
+        allow delete: if managerOf(cid) || isPlatform();
+        allow update: if false;
+      }
+    }
+
+    // An employee's own punch: server time, one per local day, bound device,
+    // inside the branch geofence, check-out only after check-in, live subscription.
+    function employeePunch(cid, id) {
+      let d = request.resource.data;
+      let u = me();
+      let c = company(cid);
+      let local = request.time + duration.value(c.tzOffsetMin, 'm');
+      let ymd = local.year() * 10000 + local.month() * 100 + local.day();
+      let b = get(/databases/$(database)/documents/companies/$(cid)/branches/$(u.branchId)).data;
+      let dy = (d.lat - b.lat) * 111320;
+      let dx = (d.lng - b.lng) * 111320 * b.cosLat;
+      return hasProfile()
+        && d.keys().hasOnly(['uid', 'name', 'branchId', 'type', 'at', 'ym', 'ymd', 'lat', 'lng',
+                             'accuracyM', 'remote', 'deviceId', 'note', 'manual', 'by'])
+        && u.companyId == cid && u.active == true && u.role == 'employee'
+        && c.status == 'active' && c.expiresAt > request.time
+        && d.uid == request.auth.uid && d.by == request.auth.uid
+        && d.manual == false && d.note == ''
+        && d.at == request.time
+        && d.ymd == ymd && d.ym == local.year() * 100 + local.month()
+        && d.type in ['in', 'out']
+        && id == string(ymd) + '_' + request.auth.uid + '_' + d.type
+        && u.branchId != '' && d.branchId == u.branchId
+        && u.deviceId is string && d.deviceId == u.deviceId
+        && d.lat is number && d.lng is number && d.accuracyM is number
+        && d.remote == u.allowRemote
+        && (u.allowRemote == true || (dx * dx + dy * dy) <= b.radiusM * b.radiusM)
+        && (d.type == 'in'
+            || exists(/databases/$(database)/documents/companies/$(cid)/attendance/$(string(ymd) + '_' + request.auth.uid + '_in')));
+    }
+
+    // A manager's correction: always flagged manual and attributed to the manager.
+    function managerPunch(cid, id) {
+      let d = request.resource.data;
+      return managerOf(cid) && companyActive(cid)
+        && d.manual == true && d.by == request.auth.uid
+        && d.type in ['in', 'out'] && d.at is timestamp
+        && d.ymd is int && d.ym is int
+        && id == string(d.ymd) + '_' + d.uid + '_' + d.type
+        && get(userDoc(d.uid)).data.companyId == cid
+        && str(d.note, 500);
+    }
+
+    // ───────── user profiles / membership ─────────
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isPlatform()
+        || managerOf(resource.data.companyId));
+      allow list: if isPlatform() || managerOf(resource.data.companyId);
+
+      allow create: if isPlatform() || (
+        managerOf(request.resource.data.companyId)
+        && companyActive(request.resource.data.companyId)
+        && request.resource.data.role == 'employee'
+        && request.resource.data.active == true
+        && request.resource.data.deviceId == null
+        // must be paired with the seat counter increment (see companies rule)
+        && getAfter(companyRef(request.resource.data.companyId)).data.lastAdded == uid
+      );
+
+      allow update: if isPlatform()
+        // employee binds their phone once; afterwards only a manager can clear it
+        || (request.auth.uid == uid
+            && resource.data.deviceId == null
+            && changed().hasOnly(['deviceId'])
+            && str(request.resource.data.deviceId, 64))
+        // manager edits an employee of their own company
+        || (managerOf(resource.data.companyId)
+            && resource.data.role == 'employee'
+            && changed().hasOnly(['name', 'employeeCode', 'jobTitle', 'phone', 'branchId',
+                                  'allowRemote', 'active', 'salary', 'deviceId'])
+            && (!('deviceId' in changed()) || request.resource.data.deviceId == null));
+
+      allow delete: if isPlatform() || (
+        managerOf(resource.data.companyId)
+        && resource.data.role == 'employee'
+        && getAfter(companyRef(resource.data.companyId)).data.lastRemoved == uid
+      );
+    }
+  }
+}
