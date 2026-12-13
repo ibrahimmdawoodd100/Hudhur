@@ -11,7 +11,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Launches the real activity (no emulator needed) and saves a screenshot of the first screen. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w411dp-h891dp-xxhdpi-night")
+@Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
 class LaunchScreenshotTest {
     @Test
     fun launchesArabic() = shot("ar", "employee_ar")
