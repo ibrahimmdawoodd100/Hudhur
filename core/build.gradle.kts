@@ -9,8 +9,12 @@ plugins {
 // Firebase web-app config: read from firebase.properties (repo root) or environment
 // variables (FIREBASE_API_KEY / FIREBASE_APP_ID / FIREBASE_PROJECT_ID) in CI.
 val fbProps = Properties().apply {
-    val f = rootProject.file("firebase.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
+    // directory.properties is committed (the built-in directory project);
+    // a local, git-ignored firebase.properties overrides it.
+    for (name in listOf("directory.properties", "firebase.properties")) {
+        val f = rootProject.file(name)
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
 }
 fun fb(key: String, env: String): String =
     (fbProps.getProperty(key) ?: System.getenv(env) ?: "").trim().replace("\"", "")
