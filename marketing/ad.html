@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<style>
+@font-face{font-family:Cairo;font-weight:400;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-400-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:700;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-700-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:900;src:url(node_modules/@fontsource/cairo/files/cairo-arabic-900-normal.woff2)}
+@font-face{font-family:CairoL;font-weight:400;src:url(node_modules/@fontsource/cairo/files/cairo-latin-400-normal.woff2)}
+@font-face{font-family:CairoL;font-weight:700;src:url(node_modules/@fontsource/cairo/files/cairo-latin-700-normal.woff2)}
+@font-face{font-family:CairoL;font-weight:900;src:url(node_modules/@fontsource/cairo/files/cairo-latin-900-normal.woff2)}
+:root{--navy:#0b1430;--navy2:#111d45;--gold:#e0b453;--gold2:#f6d98c;--green:#22c55e;--red:#ef4444;--text:#eef1fb;--muted:#9aa6c9}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--navy)}
+body{font-family:Cairo,CairoL,sans-serif;color:var(--text)}
+#stage{position:absolute;inset:0;overflow:hidden;
+  background:radial-gradient(1200px 900px at 50% 20%,#1b2b63 0%,var(--navy) 60%,#070c1f 100%)}
+.grid{position:absolute;inset:-200px;opacity:.10;
+  background-image:linear-gradient(var(--gold) 1px,transparent 1px),linear-gradient(90deg,var(--gold) 1px,transparent 1px);
+  background-size:90px 90px}
+.glow{position:absolute;width:900px;height:900px;border-radius:50%;filter:blur(120px);opacity:.35}
+.el{position:absolute;opacity:0;will-change:transform,opacity}
+.c{left:0;right:0;text-align:center}
+.h1{font-size:108px;font-weight:900;line-height:1.25}
+.h2{font-size:76px;font-weight:900;line-height:1.3}
+.h3{font-size:52px;font-weight:700;line-height:1.4}
+.p{font-size:42px;font-weight:700;color:var(--muted)}
+.gold{color:var(--gold)}
+.gtxt{background:linear-gradient(90deg,var(--gold2),var(--gold),#b8862b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{display:inline-block;padding:14px 40px;border-radius:999px;border:3px solid var(--gold);font-size:40px;font-weight:700;color:var(--gold)}
+/* problems */
+.prob{left:120px;right:120px;height:150px;border-radius:36px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);
+  display:flex;align-items:center;gap:34px;padding:0 46px;font-size:54px;font-weight:700}
+.prob .ic{font-size:64px}
+.prob .strike{position:absolute;right:40px;top:50%;height:8px;background:var(--red);border-radius:8px;width:0}
+/* logo */
+.logo{width:300px;height:300px;border-radius:84px;left:390px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--gold2),var(--gold) 45%,#a8761f);box-shadow:0 30px 120px rgba(224,180,83,.45)}
+.logo span{font-size:190px;font-weight:900;color:var(--navy);line-height:1;margin-top:-20px}
+.ring{border:4px solid var(--gold);border-radius:50%;left:50%;top:50%}
+/* phone */
+.phone{width:560px;height:1120px;left:260px;border-radius:84px;background:#05081a;padding:22px;
+  box-shadow:0 0 0 6px #2a3566,0 60px 160px rgba(0,0,0,.6),0 0 120px rgba(224,180,83,.18)}
+.scr{width:100%;height:100%;border-radius:64px;overflow:hidden;position:relative;background:linear-gradient(180deg,#121c44,#0b1430)}
+.notch{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:150px;height:38px;border-radius:20px;background:#05081a;z-index:5}
+.bar{position:absolute;top:0;left:0;right:0;height:170px;padding:84px 40px 0;display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(90deg,#16224f,#0f1a40);border-bottom:2px solid rgba(224,180,83,.3)}
+.bar b{font-size:34px;font-weight:900;color:var(--gold)}
+.bar i{font-style:normal;font-size:26px;color:var(--muted)}
+.inner{position:absolute;top:170px;left:0;right:0;bottom:0;padding:34px}
+.card{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);border-radius:30px;padding:24px 28px}
+.big{width:340px;height:340px;border-radius:50%;margin:30px auto 0;display:grid;place-items:center;position:relative;
+  background:radial-gradient(circle at 35% 30%,#3ee07f,#16a34a);box-shadow:0 0 0 18px rgba(34,197,94,.15),0 0 0 36px rgba(34,197,94,.07)}
+.big div{text-align:center;font-weight:900;font-size:40px;color:#fff;line-height:1.3}
+.big .fp{font-size:110px;line-height:1}
+.rip{position:absolute;left:50%;top:50%;border-radius:50%;border:6px solid #fff;transform:translate(-50%,-50%)}
+.ok{position:absolute;left:34px;right:34px;top:640px;border-radius:30px;padding:26px;text-align:center;
+  background:rgba(34,197,94,.14);border:3px solid var(--green)}
+.ok b{display:block;font-size:40px;color:var(--green)}
+.ok span{font-size:30px;color:var(--text)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.st{border-radius:26px;padding:22px 8px;text-align:center;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1)}
+.st b{display:block;font-size:64px;font-weight:900;font-family:CairoL,Cairo;line-height:1.2}
+.st span{font-size:26px;color:var(--muted);font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-radius:22px;background:rgba(255,255,255,.05);
+  margin-top:14px;font-size:30px;font-weight:700}
+.tag{font-size:24px;padding:6px 18px;border-radius:999px;font-weight:700}
+.tg{background:rgba(34,197,94,.18);color:var(--green)} .ta{background:rgba(245,158,11,.18);color:#f59e0b} .tr{background:rgba(239,68,68,.18);color:var(--red)}
+.chart{display:flex;align-items:flex-end;gap:14px;height:180px;margin-top:10px}
+.chart div{flex:1;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+/* features */
+.feat{width:440px;height:300px;border-radius:44px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border:2px solid rgba(224,180,83,.35);padding:34px;text-align:center}
+.feat .ic{font-size:96px;line-height:1.2}
+.feat b{display:block;white-space:nowrap;font-size:42px;font-weight:900;margin-top:8px}
+.feat span{font-size:30px;color:var(--muted);font-weight:700}
+/* price */
+.price{font-family:CairoL,Cairo;font-weight:900;font-size:330px;line-height:1;direction:ltr}
+.cta{left:110px;right:110px;height:190px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:28px;
+  background:linear-gradient(90deg,#1fb655,#25d366);font-size:66px;font-weight:900;color:#fff;box-shadow:0 30px 90px rgba(37,211,102,.45)}
+.qr{left:330px;width:420px;height:420px;background:#fff;border-radius:40px;padding:26px;box-shadow:0 30px 100px rgba(0,0,0,.5)}
+.qr svg{width:100%;height:100%}
+.num{font-family:CairoL,Cairo;font-weight:900;font-size:64px;direction:ltr;letter-spacing:2px}
+.wa{width:80px;height:80px}
+.prog{position:absolute;bottom:0;right:0;height:10px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grid" id="grid"></div>
+  <div class="glow" id="g1" style="background:#2747c9;left:-300px;top:-200px"></div>
+  <div class="glow" id="g2" style="background:#e0b453;right:-400px;bottom:-300px"></div>
+
+  <!-- S1 hook 0-4 -->
+  <div class="el c h3" data-s="0.2" data-e="3.8" data-a="up" style="top:560px;color:var(--muted)">صاحب شركة؟</div>
+  <div class="el c h1" data-s="0.5" data-e="3.8" data-a="pop" style="top:690px">ما زلت تسجّل<br><span class="gtxt">الحضور بالورق؟</span></div>
+  <div class="el c" data-s="1.2" data-e="3.8" data-a="up" style="top:1080px;font-size:200px" id="paper">📋</div>
+
+  <!-- S2 problems 4-8.5 -->
+  <div class="el c h2" data-s="4.0" data-e="8.4" data-a="up" style="top:380px">انتهى زمن…</div>
+  <div class="el prob" data-s="4.4" data-e="8.4" data-a="right" style="top:620px"><span class="ic">✍️</span>توقيع بدل زميله<span class="strike" data-k="5.3"></span></div>
+  <div class="el prob" data-s="4.7" data-e="8.4" data-a="right" style="top:820px"><span class="ic">⏰</span>تأخير ولا أحد يدري<span class="strike" data-k="5.8"></span></div>
+  <div class="el prob" data-s="5.0" data-e="8.4" data-a="right" style="top:1020px"><span class="ic">🧮</span>حساب الرواتب يدوياً<span class="strike" data-k="6.3"></span></div>
+  <div class="el prob" data-s="5.3" data-e="8.4" data-a="right" style="top:1220px"><span class="ic">📚</span>دفاتر تضيع وتُعدّل<span class="strike" data-k="6.8"></span></div>
+
+  <!-- S3 logo 8.5-12 -->
+  <div class="el ring" id="r1" data-s="8.6" data-e="11.9" data-a="none" style="width:300px;height:300px;margin:-150px 0 0 -150px;top:660px"></div>
+  <div class="el ring" id="r2" data-s="8.8" data-e="11.9" data-a="none" style="width:300px;height:300px;margin:-150px 0 0 -150px;top:660px"></div>
+  <div class="el logo" data-s="8.6" data-e="11.9" data-a="logo" style="top:510px"><span>ب</span></div>
+  <div class="el c" data-s="9.1" data-e="11.9" data-a="up" style="top:880px;font-size:180px;font-weight:900;line-height:1.3"><span class="gtxt">بصمة</span></div>
+  <div class="el c h3" data-s="9.5" data-e="11.9" data-a="up" style="top:1150px">نظام الحضور والانصراف<br>من موبايل الموظف</div>
+
+  <!-- S4 employee phone 12-17 -->
+  <div class="el c h2" data-s="12.0" data-e="16.9" data-a="up" style="top:110px">الموظف يبصم <span class="gtxt">بإصبعه</span></div>
+  <div class="el phone" data-s="12.1" data-e="16.9" data-a="phone" style="top:330px">
+    <div class="scr"><div class="notch"></div>
+      <div class="bar"><b>بصمة</b><i>أحمد علي</i></div>
+      <div class="inner">
+        <div class="card" style="text-align:center"><div style="font-size:28px;color:var(--muted);font-weight:700">الأحد 15 كانون الأول</div>
+          <div style="font-size:84px;font-weight:900;font-family:CairoL;line-height:1.2" id="clock">08:01</div></div>
+        <div class="big" id="bigbtn"><div><div class="fp">👆</div>تسجيل حضور</div>
+          <div class="rip" id="rip1" style="width:0;height:0"></div><div class="rip" id="rip2" style="width:0;height:0"></div></div>
+        <div class="ok" id="ok" style="opacity:0"><b>✓ تم تسجيل حضورك</b><span>08:02 · 📍 داخل نطاق الشركة</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="el c" data-s="14.6" data-e="16.9" data-a="up" style="top:1520px"><span class="pill">📍 الموقع + البصمة + وقت الخادم</span></div>
+  <div class="el c p" data-s="15.0" data-e="16.9" data-a="up" style="top:1640px;color:var(--text)">لا تلاعب. لا توقيع بالنيابة.</div>
+
+  <!-- S5 manager 17-22 -->
+  <div class="el c h2" data-s="17.0" data-e="21.9" data-a="up" style="top:130px;font-size:64px">وأنت ترى كل شيء <span class="gtxt">لحظة بلحظة</span></div>
+  <div class="el phone" data-s="17.1" data-e="21.9" data-a="phone" style="top:330px">
+    <div class="scr"><div class="notch"></div>
+      <div class="bar"><b>لوحة المدير</b><i>اليوم</i></div>
+      <div class="inner">
+        <div class="stats">
+          <div class="st"><b style="color:var(--green)" id="n1">0</b><span>حاضر</span></div>
+          <div class="st"><b style="color:#f59e0b" id="n2">0</b><span>متأخر</span></div>
+          <div class="st"><b style="color:var(--red)" id="n3">0</b><span>غائب</span></div>
+        </div>
+        <div class="row lr" data-k="18.2"><span>أحمد علي</span><span class="tag tg">08:02 حاضر</span></div>
+        <div class="row lr" data-k="18.5"><span>سارة محمود</span><span class="tag tg">07:56 حاضر</span></div>
+        <div class="row lr" data-k="18.8"><span>علي حسن</span><span class="tag ta">09:14 متأخر</span></div>
+        <div class="row lr" data-k="19.1"><span>زينب كريم</span><span class="tag tr">غائب</span></div>
+        <div class="card" style="margin-top:20px"><div style="font-size:28px;font-weight:700;color:var(--muted)">الحضور هذا الأسبوع</div>
+          <div class="chart"><div class="bb" data-h="70"></div><div class="bb" data-h="85"></div><div class="bb" data-h="78"></div><div class="bb" data-h="95"></div><div class="bb" data-h="88"></div><div class="bb" data-h="92"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="el c" data-s="19.6" data-e="21.9" data-a="up" style="top:1520px"><span class="pill">📄 تقارير ورواتب PDF بضغطة</span></div>
+
+  <!-- S6 features 22-26.5 -->
+  <div class="el c h2" data-s="22.0" data-e="26.4" data-a="up" style="top:150px">كل ما تحتاجه شركتك</div>
+  <div class="el feat" data-s="22.3" data-e="26.4" data-a="pop" style="top:380px;right:80px"><div class="ic">📍</div><b>نطاق جغرافي</b><span>لكل فرع ومخزن</span></div>
+  <div class="el feat" data-s="22.5" data-e="26.4" data-a="pop" style="top:380px;left:80px"><div class="ic">💰</div><b>رواتب تلقائية</b><span>تأخير وخصومات</span></div>
+  <div class="el feat" data-s="22.7" data-e="26.4" data-a="pop" style="top:720px;right:80px"><div class="ic">🔒</div><b>بياناتك خاصة</b><span>لشركتك وحدها</span></div>
+  <div class="el feat" data-s="22.9" data-e="26.4" data-a="pop" style="top:720px;left:80px"><div class="ic">☁️</div><b>نسخ يومي مشفّر</b><span>على موبايلك أنت</span></div>
+  <div class="el feat" data-s="23.1" data-e="26.4" data-a="pop" style="top:1060px;right:80px"><div class="ic">📴</div><b>يعمل بدون نت</b><span>ويزامن تلقائياً</span></div>
+  <div class="el feat" data-s="23.3" data-e="26.4" data-a="pop" style="top:1060px;left:80px"><div class="ic">🏖️</div><b>إجازات وعُطل</b><span>وإشعارات فورية</span></div>
+  <div class="el c h3" data-s="23.8" data-e="26.4" data-a="up" style="top:1450px"><span class="gtxt">موظفون بلا حدود</span></div>
+
+  <!-- S7 price 26.5-30.5 -->
+  <div class="el c h3" data-s="26.5" data-e="30.4" data-a="up" style="top:330px;color:var(--muted)">كل هذا مقابل</div>
+  <div class="el c price" data-s="26.8" data-e="30.4" data-a="price" style="top:480px"><span class="gtxt" id="pr">$100</span></div>
+  <div class="el c h2" data-s="27.2" data-e="30.4" data-a="up" style="top:850px">في السنة كاملة</div>
+  <div class="el c p" data-s="27.7" data-e="30.4" data-a="up" style="top:1010px">أقل من <span class="gold">30 سنتاً</span> في اليوم · لكل موظفيك</div>
+  <div class="el c" data-s="28.2" data-e="30.4" data-a="pop" style="top:1180px"><span class="pill" style="font-size:46px">✅ بدون رسوم شهرية</span></div>
+
+  <!-- S8 CTA 30.5-36 -->
+  <div class="el c h2" data-s="30.5" data-e="36.1" data-a="up" style="top:170px">جهّز شركتك على <span class="gtxt">بصمة</span></div>
+  <div class="el c p" data-s="30.8" data-e="36.1" data-a="up" style="top:300px;color:var(--text)">امسح الكود أو راسلنا على واتساب</div>
+  <div class="el qr" data-s="31.0" data-e="36.1" data-a="pop" style="top:440px" id="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 63 63" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h63v63H0z"/><path stroke="#0b1430" d="M1 1.5h7m2 0h1m1 0h2m2 0h1m1 0h2m1 0h1m4 0h2m1 0h1m3 0h5m1 0h1m4 0h1m1 0h4m2 0h2m1 0h7M1 2.5h1m5 0h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m5 0h2m1 0h2m3 0h3m3 0h1m1 0h2m1 0h2m2 0h2m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m6 0h1m5 0h1m1 0h6m1 0h1m3 0h1m1 0h1m4 0h2m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m2 0h2m1 0h1m2 0h4m2 0h1m1 0h1m2 0h3m1 0h1m1 0h1m3 0h1m2 0h3m1 0h2m2 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m3 0h1m1 0h4m1 0h2m1 0h2m2 0h1m2 0h6m2 0h5m2 0h2m1 0h1m2 0h4m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h2m2 0h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h1m3 0h1m5 0h1m1 0h1m1 0h3m1 0h1m2 0h2m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 8.5h2m2 0h6m3 0h2m1 0h4m3 0h1m2 0h1m2 0h1m8 0h2m3 0h1M1 9.5h1m2 0h1m1 0h2m1 0h2m1 0h1m2 0h1m2 0h1m1 0h2m1 0h4m2 0h7m4 0h5m1 0h3m1 0h1m1 0h3m1 0h1M1 10.5h2m1 0h2m2 0h1m6 0h1m1 0h3m1 0h1m1 0h2m3 0h5m2 0h2m3 0h1m1 0h1m4 0h1m1 0h2m1 0h1m2 0h3m1 0h2M2 11.5h1m3 0h4m1 0h1m2 0h2m5 0h1m4 0h2m2 0h1m1 0h3m1 0h1m3 0h1m2 0h5m1 0h2m4 0h1m2 0h1m1 0h1M2 12.5h3m1 0h1m6 0h1m2 0h2m1 0h1m1 0h1m1 0h2m1 0h5m1 0h2m5 0h1m1 0h4m2 0h1m3 0h1m1 0h1m1 0h1m4 0h1M1 13.5h2m3 0h2m2 0h1m2 0h2m1 0h2m2 0h2m3 0h1m1 0h3m3 0h2m1 0h1m1 0h8m3 0h4m2 0h1m1 0h2m2 0h1M4 14.5h2m2 0h1m7 0h1m2 0h2m1 0h4m1 0h1m1 0h3m1 0h7m1 0h2m3 0h3m1 0h2m1 0h1m2 0h5M1 15.5h2m4 0h2m1 0h3m1 0h3m2 0h4m2 0h2m5 0h4m4 0h3m1 0h2m1 0h4m3 0h1m3 0h1M1 16.5h2m1 0h1m3 0h2m2 0h2m3 0h4m1 0h1m1 0h3m1 0h1m1 0h3m3 0h1m1 0h3m3 0h3m5 0h1m3 0h1m3 0h1M1 17.5h1m1 0h1m1 0h3m1 0h1m3 0h6m1 0h2m4 0h1m1 0h3m2 0h4m3 0h2m2 0h4m1 0h1m1 0h1m7 0h2M2 18.5h2m6 0h3m1 0h2m7 0h1m1 0h2m3 0h1m1 0h2m1 0h1m1 0h2m1 0h2m1 0h4m1 0h1m4 0h1m2 0h1m1 0h2m1 0h1M1 19.5h2m2 0h1m1 0h3m2 0h1m2 0h1m5 0h2m3 0h1m1 0h1m2 0h2m1 0h3m1 0h1m1 0h1m1 0h1m5 0h6m3 0h1m1 0h3M2 20.5h1m1 0h2m2 0h3m2 0h1m3 0h1m5 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h5m2 0h1m5 0h4m1 0h2m1 0h3M1 21.5h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h7m2 0h1m1 0h2m1 0h5m2 0h2m1 0h1m4 0h1m2 0h1m2 0h2m2 0h1m2 0h2M3 22.5h1m9 0h2m2 0h1m2 0h2m1 0h4m2 0h2m2 0h1m3 0h3m2 0h1m1 0h2m1 0h1m2 0h2m2 0h4m2 0h1M1 23.5h1m1 0h2m2 0h1m1 0h1m2 0h2m2 0h2m2 0h2m1 0h3m1 0h1m2 0h4m1 0h3m3 0h3m1 0h2m1 0h1m3 0h4m1 0h4M1 24.5h3m1 0h2m1 0h4m3 0h7m3 0h1m1 0h1m1 0h1m2 0h1m2 0h3m5 0h1m1 0h2m3 0h1m4 0h1m2 0h1m2 0h1M1 25.5h1m5 0h1m1 0h1m1 0h1m2 0h1m3 0h1m3 0h2m1 0h2m3 0h4m2 0h2m2 0h5m3 0h1m3 0h1m3 0h1m1 0h4M3 26.5h4m2 0h1m1 0h1m3 0h2m4 0h2m2 0h2m3 0h3m3 0h1m1 0h2m6 0h4m2 0h3M1 27.5h1m2 0h2m1 0h3m3 0h2m2 0h2m1 0h5m1 0h6m3 0h1m6 0h3m1 0h3m1 0h5m2 0h1m1 0h3M1 28.5h4m3 0h2m2 0h2m2 0h1m1 0h1m2 0h2m2 0h1m2 0h1m5 0h4m4 0h1m1 0h3m1 0h2m1 0h2m1 0h4m1 0h1M1 29.5h1m1 0h7m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h3m1 0h7m1 0h1m1 0h2m1 0h1m1 0h4m3 0h1m1 0h7m1 0h2M2 30.5h2m1 0h1m3 0h1m2 0h3m1 0h2m1 0h1m2 0h3m2 0h1m1 0h1m3 0h1m3 0h4m5 0h1m4 0h3m3 0h2m1 0h2M2 31.5h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m6 0h2m1 0h1m1 0h1m1 0h1m4 0h1m2 0h1m1 0h4m1 0h2m2 0h2m1 0h1m1 0h1m2 0h2M1 32.5h1m3 0h1m3 0h4m5 0h2m1 0h2m1 0h2m1 0h1m1 0h1m3 0h1m2 0h2m2 0h1m1 0h2m3 0h1m4 0h2m3 0h1m1 0h2M1 33.5h9m3 0h1m2 0h1m1 0h3m2 0h4m1 0h6m1 0h2m2 0h3m1 0h1m1 0h13m1 0h1M2 34.5h5m2 0h2m1 0h2m1 0h1m1 0h1m1 0h1m2 0h2m1 0h2m2 0h4m1 0h2m1 0h1m1 0h2m8 0h1m3 0h1m1 0h1m2 0h4M3 35.5h2m1 0h2m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m4 0h3m1 0h3m2 0h1m3 0h3m3 0h1m2 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1M1 36.5h2m1 0h2m2 0h2m1 0h2m1 0h2m2 0h2m1 0h1m1 0h1m7 0h2m3 0h1m1 0h3m1 0h1m6 0h2m2 0h2m2 0h2m2 0h1M1 37.5h5m1 0h9m2 0h1m1 0h4m4 0h2m4 0h1m2 0h1m3 0h1m4 0h2m2 0h2m1 0h1m2 0h1M2 38.5h2m1 0h1m2 0h1m1 0h2m2 0h2m1 0h1m3 0h1m2 0h2m1 0h2m2 0h2m2 0h1m2 0h3m1 0h1m2 0h3m1 0h1m1 0h2m2 0h2m2 0h2M1 39.5h1m1 0h2m2 0h2m1 0h1m2 0h2m2 0h4m7 0h1m1 0h2m1 0h1m2 0h3m2 0h1m2 0h2m2 0h5m1 0h1m4 0h3M5 40.5h1m3 0h1m1 0h4m1 0h1m1 0h2m2 0h1m5 0h1m2 0h1m1 0h2m3 0h2m3 0h1m1 0h1m2 0h1m1 0h1m4 0h2m3 0h1M1 41.5h2m1 0h2m1 0h1m2 0h1m1 0h1m1 0h3m3 0h1m1 0h6m1 0h7m2 0h1m1 0h2m1 0h2m1 0h3m1 0h2m1 0h1m1 0h5m1 0h1M3 42.5h1m1 0h1m2 0h2m1 0h3m2 0h2m4 0h1m4 0h2m1 0h3m1 0h3m5 0h1m1 0h2m3 0h2m5 0h1m2 0h2M2 43.5h4m1 0h4m1 0h3m6 0h1m1 0h3m9 0h2m3 0h3m1 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2M1 44.5h2m5 0h1m3 0h1m1 0h1m1 0h4m4 0h1m1 0h1m2 0h1m2 0h1m1 0h3m3 0h1m1 0h3m2 0h1m1 0h1m1 0h1m2 0h2m1 0h2m1 0h2M1 45.5h1m1 0h3m1 0h2m3 0h1m3 0h3m1 0h1m1 0h4m1 0h1m3 0h1m1 0h3m2 0h1m1 0h2m5 0h1m1 0h1m1 0h1m3 0h2m1 0h4M1 46.5h2m6 0h2m1 0h1m6 0h2m2 0h2m1 0h1m1 0h1m1 0h1m3 0h1m1 0h3m5 0h1m2 0h1m3 0h1m1 0h2m1 0h2m2 0h2M1 47.5h1m1 0h2m1 0h2m2 0h2m4 0h3m1 0h2m1 0h2m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h2m1 0h1M1 48.5h2m5 0h1m2 0h1m2 0h4m1 0h5m1 0h4m2 0h1m1 0h1m1 0h2m5 0h1m2 0h2m2 0h1m4 0h4m2 0h2M2 49.5h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h5m1 0h2m3 0h1m3 0h1m1 0h1m1 0h7m3 0h1m2 0h6m1 0h1m1 0h1m3 0h2M2 50.5h4m2 0h2m1 0h1m1 0h3m6 0h2m1 0h1m1 0h2m1 0h1m1 0h1m4 0h1m4 0h1m1 0h1m2 0h4m1 0h1m2 0h1m2 0h3M3 51.5h5m1 0h1m2 0h2m6 0h1m2 0h2m2 0h1m2 0h1m3 0h3m2 0h1m1 0h1m6 0h2m1 0h1m1 0h3m1 0h3M1 52.5h3m1 0h1m4 0h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h5m3 0h1m1 0h1m1 0h1m1 0h3m1 0h4m1 0h10m3 0h3M1 53.5h4m2 0h3m1 0h1m2 0h4m2 0h2m1 0h1m2 0h9m2 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h6m1 0h1M9 54.5h1m3 0h6m1 0h2m2 0h2m3 0h1m3 0h1m3 0h3m1 0h2m2 0h1m2 0h1m1 0h2m1 0h1m3 0h4M1 55.5h7m4 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m2 0h1m1 0h2m3 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3M1 56.5h1m5 0h1m1 0h2m1 0h1m2 0h3m2 0h1m1 0h3m2 0h1m1 0h1m3 0h1m1 0h2m1 0h4m1 0h1m4 0h1m2 0h3m3 0h1M1 57.5h1m1 0h3m1 0h1m8 0h3m3 0h2m5 0h5m4 0h1m2 0h1m1 0h1m1 0h4m1 0h8m2 0h1M1 58.5h1m1 0h3m1 0h1m1 0h1m1 0h6m1 0h1m1 0h1m1 0h3m1 0h1m1 0h7m1 0h4m1 0h2m1 0h2m2 0h1m1 0h1m4 0h1m1 0h1m2 0h1M1 59.5h1m1 0h3m1 0h1m2 0h2m1 0h1m4 0h1m2 0h3m4 0h1m1 0h1m3 0h3m1 0h1m2 0h1m1 0h3m1 0h4m6 0h1m3 0h1M1 60.5h1m5 0h1m5 0h2m1 0h1m4 0h1m2 0h3m2 0h1m1 0h3m1 0h2m4 0h1m2 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h1M1 61.5h7m1 0h3m1 0h1m1 0h3m1 0h2m1 0h1m2 0h2m2 0h2m3 0h1m1 0h1m2 0h2m1 0h1m1 0h1m5 0h2m1 0h2m1 0h1m1 0h1m1 0h2"/></svg>
+</div>
+  <div class="el cta" data-s="31.4" data-e="36.1" data-a="cta" style="top:960px">
+    <svg class="wa" viewBox="0 0 32 32" fill="#fff"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.9-3.9-1.9-6C4.9 9.8 9.9 4.9 16 4.9s11.1 4.9 11.1 10.9S22.1 26.4 16 26.4zm6.1-8.1c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.3-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.9 5.1 2.9 1.1 3.5.9 4.1.9.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.3-.7-.4z"/></svg>
+    اشترك الآن</div>
+  <div class="el c num" data-s="31.9" data-e="36.1" data-a="up" style="top:1200px">+964 774 866 3966</div>
+  <div class="el c p" data-s="32.4" data-e="36.1" data-a="up" style="top:1320px">تطبيق للموظف · تطبيق للمدير · تقارير ورواتب</div>
+  <div class="el c" data-s="32.8" data-e="36.1" data-a="up" style="top:1460px"><span class="pill">🎁 نجهّز لك الحساب ونعلّمك الاستخدام</span></div>
+  <div class="el c" data-s="33.2" data-e="36.1" data-a="up" style="top:1640px;font-size:110px;font-weight:900"><span class="gtxt">بصمة</span></div>
+
+  <div class="prog" id="prog"></div>
+</div>
+<script>
+const D=36;
+const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+const back=t=>{t=Math.max(0,Math.min(1,t));const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const els=[...document.querySelectorAll('.el')];
+function seek(t){
+  for(const e of els){
+    const s=+e.dataset.s,en=+e.dataset.e,a=e.dataset.a;
+    let pin=(t-s)/0.6, pout=(en-t)/0.35;
+    if(t<s||t>en){e.style.opacity=0;continue}
+    const k=ease(pin), o=Math.min(k,ease(pout));
+    let tr='';
+    if(a==='up')tr=`translateY(${(1-k)*70}px)`;
+    else if(a==='right')tr=`translateX(${(1-k)*-500}px)`;
+    else if(a==='pop')tr=`scale(${0.6+0.4*back(pin)})`;
+    else if(a==='logo')tr=`scale(${back((t-s)/0.8)}) rotate(${(1-ease((t-s)/0.9))*-90}deg)`;
+    else if(a==='phone')tr=`translateY(${(1-ease((t-s)/0.8))*900}px) rotate(${(1-ease((t-s)/0.8))*8}deg)`;
+    else if(a==='price')tr=`scale(${0.3+0.7*back((t-s)/0.7)})`;
+    else if(a==='cta')tr=`scale(${(0.6+0.4*back(pin))*(1+0.04*Math.sin((t-s)*7)*(t>s+0.8))})`;
+    if(pout<1 && a!=='none') tr+=` translateY(${-(1-ease(pout))*60}px)`;
+    e.style.transform=tr; e.style.opacity=a==='none'?1:o;
+  }
+  // strikes
+  document.querySelectorAll('.strike').forEach(x=>{const k=ease((t-+x.dataset.k)/0.35);x.style.width=(k*(x.parentElement.offsetWidth-80))+'px';
+    x.parentElement.style.color=k>0.5?'#7d87a8':''});
+  // paper shake
+  document.getElementById('paper').style.rotate=(Math.sin(t*9)*6)+'deg';
+  // rings
+  [['r1',8.6],['r2',9.1]].forEach(([id,s])=>{const e=document.getElementById(id);const k=((t-s)%1.6)/1.6;
+    e.style.transform=`scale(${1+k*2.4})`;e.style.opacity=(t<s||t>11.9)?0:(1-k)*0.8});
+  // employee tap at 13.6
+  const tp=13.6, bb=document.getElementById('bigbtn');
+  bb.style.transform=`scale(${t>tp&&t<tp+0.25?0.9:1})`;
+  [['rip1',tp],['rip2',tp+0.25]].forEach(([id,s])=>{const e=document.getElementById(id),k=ease((t-s)/0.9);
+    e.style.width=e.style.height=(t<s?0:340+k*360)+'px';e.style.opacity=t<s?0:1-k});
+  if(t>tp+0.2) bb.style.background='radial-gradient(circle at 35% 30%,#f6d98c,#c99632)';
+  else bb.style.background='';
+  const ok=document.getElementById('ok'),ko=ease((t-tp-0.5)/0.5);ok.style.opacity=ko;ok.style.transform=`translateY(${(1-ko)*60}px)`;
+  document.getElementById('clock').textContent=t<tp+0.2?'08:01':'08:02';
+  // manager counters
+  const cnt=(id,v)=>document.getElementById(id).textContent=Math.round(v*ease((t-17.6)/1.4));
+  cnt('n1',24);cnt('n2',3);cnt('n3',1);
+  document.querySelectorAll('.lr').forEach(r=>{const k=ease((t-+r.dataset.k)/0.5);r.style.opacity=k;r.style.transform=`translateX(${(1-k)*-200}px)`});
+  document.querySelectorAll('.bb').forEach((b,i)=>b.style.height=(+b.dataset.h*ease((t-19.2-i*0.12)/0.6))+'%');
+  // price counter
+  const pk=ease((t-26.8)/1.1);document.getElementById('pr').textContent='$'+Math.round(100*pk);
+  // background drift
+  document.getElementById('grid').style.transform=`translateY(${(t*30)%90}px)`;
+  document.getElementById('g1').style.transform=`translate(${Math.sin(t*.4)*200}px,${t*20}px)`;
+  document.getElementById('g2').style.transform=`translate(${Math.cos(t*.3)*-200}px,${-t*15}px)`;
+  document.getElementById('prog').style.width=(t/D*100)+'%';
+}
+window.seek=seek; window.DUR=D;
+const q=new URLSearchParams(location.search);
+if(q.has('t'))seek(+q.get('t'));
+else{const st=performance.now();(function f(){seek(((performance.now()-st)/1000)%D);requestAnimationFrame(f)})()}
+</script>
+</body>
+</html>
