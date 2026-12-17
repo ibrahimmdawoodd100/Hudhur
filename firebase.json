@@ -1,7 +1,11 @@
 {
-  "database": { "rules": "database.rules.json" },
+  "database": [
+    { "instance": "hudhur-default-rtdb", "rules": "database.rules.json" },
+    { "instance": "basma-seller-test-default-rtdb", "rules": "seller.rules.json" }
+  ],
   "emulators": {
     "database": { "host": "127.0.0.1", "port": 9000 },
-    "auth": { "host": "127.0.0.1", "port": 9099 }
+    "auth": { "host": "127.0.0.1", "port": 9099 },
+    "ui": { "enabled": false }
   }
 }

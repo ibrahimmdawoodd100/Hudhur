@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Hudhur"
-include(":core", ":employee", ":manager", ":seller")
+include(":shell", ":employee", ":manager", ":seller")

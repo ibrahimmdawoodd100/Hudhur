@@ -1,0 +1,3 @@
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keep class com.hudhur.shell.ShellActivity$Bridge { *; }
+-keep class com.hudhur.shell.BackupWorker { *; }

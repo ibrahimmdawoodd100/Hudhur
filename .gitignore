@@ -13,3 +13,5 @@ firebase.properties
 firebase-debug.log
 firestore-debug.log
 tests/rules/*.log
+web/build/
+*-debug.log

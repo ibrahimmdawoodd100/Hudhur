@@ -1,5 +1,1 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="ic_bg">#F5A623</color>
-    <string name="app_name">بصمة المورّد</string>
-</resources>
+<resources><string name="app_name">بصمة مورّد</string></resources>

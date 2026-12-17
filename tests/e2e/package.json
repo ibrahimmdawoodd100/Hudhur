@@ -1,0 +1,11 @@
+{
+  "name": "basma-e2e-tests",
+  "private": true,
+  "scripts": {
+    "test": "firebase emulators:exec --config ../../firebase.json --only auth,database --project basma-test \"node e2e.cjs\""
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.0.0",
+    "playwright": "^1.55.0"
+  }
+}
